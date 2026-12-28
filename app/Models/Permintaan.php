@@ -43,4 +43,9 @@ class Permintaan extends Model
     {
         return $this->hasMany(PermintaanItem::class, 'permintaan_id');
     }
+
+    public function spmb()
+    {
+        return $this->hasOne(Spmb::class, 'permintaan_id');
+    }
 }

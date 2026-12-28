@@ -391,20 +391,34 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
             $seksi = $bagian?->nama ?? '';
 
             $format = $bagian?->format_nomor_spb;
-            $nomorUrut = (int) (Permintaan::where('tahun', $tahun)->lockForUpdate()->max('nomor_urut') ?? 0) + 1;
+            $nomorUrut = (int) (Permintaan::where('tahun', $tahun)->where('bagian_id', $locked->bagian_id)->lockForUpdate()->max('nomor_urut') ?? 0) + 1;
             if ($bagian && $bagian->nomor_mulai && $bagian->nomor_mulai > $nomorUrut) {
                 $nomorUrut = (int) $bagian->nomor_mulai;
             }
+            // pastikan nomor_spb unik (hindari duplikat bila format/urut berubah)
+            $coba = $nomorUrut;
+            while (true) {
+                $nomorSpbCoba = empty($format)
+                    ? sprintf('SPB-%02d/%s', $coba, $sekarang->format('Ymd'))
+                    : str_replace(
+                        ['{urut}', '{tahun}', '{bulan}', '{tanggal}', '{seksi}'],
+                        [str_pad((string) $coba, 2, '0', STR_PAD_LEFT), (string) $tahun, str_pad((string) $bulan, 2, '0', STR_PAD_LEFT), str_pad((string) $tanggal, 2, '0', STR_PAD_LEFT), $seksi],
+                        $format
+                    );
+                if (! \App\Models\Permintaan::where('nomor_spb', $nomorSpbCoba)->exists()) {
+                    $nomorUrut = $coba;
+                    break;
+                }
+                $coba++;
+            }
 
-            if (empty($format)) {
-                $nomorSpb = sprintf('SPB-%02d/%s', $nomorUrut, $sekarang->format('Ymd'));
-            } else {
-                $nomorSpb = str_replace(
+            $nomorSpb = empty($format)
+                ? sprintf('SPB-%02d/%s', $nomorUrut, $sekarang->format('Ymd'))
+                : str_replace(
                     ['{urut}', '{tahun}', '{bulan}', '{tanggal}', '{seksi}'],
                     [str_pad((string) $nomorUrut, 2, '0', STR_PAD_LEFT), (string) $tahun, str_pad((string) $bulan, 2, '0', STR_PAD_LEFT), str_pad((string) $tanggal, 2, '0', STR_PAD_LEFT), $seksi],
                     $format
                 );
-            }
 
             $inputJumlah = $validated['jumlah_disetujui'] ?? [];
             $rencana = [];
@@ -775,9 +789,6 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
             'format_nomor_spb' => 'nullable|string|max:100',
             'nomor_mulai' => 'nullable|integer|min:1',
         ]);
-        if (filled($data['format_nomor_spb'] ?? null) && ! str_contains($data['format_nomor_spb'], '{urut}')) {
-            return back()->withErrors(['format_nomor_spb' => 'Format harus mengandung placeholder {urut}.'])->withInput();
-        }
         $aktif = $request->boolean('aktif');
         $user = $bagian->users()->first();
 
@@ -811,6 +822,18 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
         $bagian->update(['aktif' => $baru]);
         $bagian->users()->update(['aktif' => $baru]);
         return back()->with('info', $baru ? 'Seksi diaktifkan.' : 'Seksi dan akunnya dinonaktifkan.');
+    });
+
+    Route::put('/bagian/{bagian}/penomoran', function (Request $request, \App\Models\Bagian $bagian) {
+        $data = $request->validate([
+            'format_nomor_spb' => 'nullable|string|max:100',
+            'nomor_mulai' => 'nullable|integer|min:1',
+        ]);
+        $bagian->update([
+            'format_nomor_spb' => filled($data['format_nomor_spb'] ?? null) ? $data['format_nomor_spb'] : null,
+            'nomor_mulai' => filled($data['nomor_mulai'] ?? null) ? (int) $data['nomor_mulai'] : null,
+        ]);
+        return back()->with('info', 'Penomoran SPB diperbarui.');
     });
 
         Route::put('/akun/{user}', function (Request $request, \App\Models\User $user) {

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Bagian extends Model
 {
-    protected $fillable = ['kode', 'nama', 'unit', 'nama_kepala', 'jabatan', 'nip', 'aktif', 'format_nomor_spb', 'nomor_mulai'];
+    protected $fillable = ['kode', 'nama', 'unit', 'nama_kepala', 'jabatan', 'nip', 'aktif', 'format_nomor_spb', 'nomor_mulai', 'format_nomor_spmb_dok', 'nomor_mulai_spmb'];
 
     protected function casts(): array
     {

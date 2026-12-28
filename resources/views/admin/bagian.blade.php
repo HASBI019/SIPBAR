@@ -96,6 +96,9 @@ dialog.ed .m-isi>label{margin-top:0}
                     @if ($u)
                         <button type="button" class="btn btn-emas" onclick="document.getElementById('r{{ $u->id }}').showModal()"><i data-lucide="key-round"></i>Reset Password</button>
                     @endif
+                    @if ($b)
+                        <button type="button" class="btn" onclick="document.getElementById('n{{ $b->id }}').showModal()"><i data-lucide="hash"></i>Atur Penomoran</button>
+                    @endif
                 </td>
             </tr>
         @empty
@@ -190,10 +193,6 @@ dialog.ed .m-isi>label{margin-top:0}
                     <div><label>NIP</label><input name="nip" value="{{ $u->nip }}" maxlength="18"></div>
                     <div><label>Jabatan</label><input name="jabatan" value="{{ $u->jabatan }}" maxlength="100"></div>
                 </div>
-            <div class="dua" style="margin-top:18px">
-                <div><label>Format Nomor SPB</label><input name="format_nomor_spb" value="{{ $b->format_nomor_spb }}" maxlength="100" placeholder="{seksi}-SPB/{urut}/{tahun}"></div>
-                <div><label>Nomor Mulai</label><input type="number" name="nomor_mulai" value="{{ $b->nomor_mulai }}" min="1" placeholder="1"></div>
-            </div>
                 <div class="m-kaki">
                     @if ($b)
                         <button type="submit" form="s{{ $b->id }}" class="{{ $b->aktif ? 'bahaya' : 'hijau' }}">
@@ -274,6 +273,26 @@ dialog.ed .m-isi>label{margin-top:0}
                 <div class="m-kaki">
                     <button type="button" class="tutup" onclick="this.closest('dialog').close()">Batal</button>
                     <button style="background:#c99d25">Simpan Password Baru</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+    @endif
+
+    @if ($b)
+    <dialog class="m" id="n{{ $b->id }}">
+        <form method="POST" action="/bagian/{{ $b->id }}/penomoran">
+            @csrf @method('PUT')
+            <div class="m-kepala">Atur Penomoran SPB ({{ $b->nama }})</div>
+            <div class="m-isi">
+                <label>Format Nomor SPB</label>
+                <input name="format_nomor_spb" value="{{ $b->format_nomor_spb }}" maxlength="100" placeholder="SPB-{urut}/{seksi}/{tahun}">
+                <div class="kecil" style="margin-top:8px">Placeholder yang tersedia: {urut}, {tahun}, {bulan}, {tanggal}, {seksi}. Kosongkan untuk memakai format lama (SPB-01/YYYYMMDD).</div>
+                <label style="margin-top:18px">Nomor Mulai</label>
+                <input type="number" name="nomor_mulai" value="{{ $b->nomor_mulai }}" min="1" placeholder="1">
+                <div class="m-kaki">
+                    <button type="button" class="tutup" onclick="this.closest('dialog').close()">Batal</button>
+                    <button>Simpan</button>
                 </div>
             </div>
         </form>
