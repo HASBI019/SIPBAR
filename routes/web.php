@@ -2,6 +2,7 @@
 
 use App\Models\Permintaan;
 use App\Models\PermintaanItem;
+use App\Models\Spmb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -367,7 +368,9 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
             'jumlah_disetujui.*.min' => 'Jumlah disetujui minimal 1.',
         ]);
 
-        $nomorTerbit = DB::transaction(function () use ($permintaan, $validated) {
+        $peringatan = null;
+
+        $nomorTerbit = DB::transaction(function () use ($permintaan, $validated, &$peringatan) {
             $locked = Permintaan::where('id', $permintaan->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== 'menunggu') {
@@ -483,11 +486,41 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
                 'diproses_oleh' => Auth::id(),
             ]);
 
+            $kasie = $locked->user;
+            if (! $kasie?->nip || ! $kasie?->jabatan) {
+                $peringatan = 'NIP Kepala Seksi belum diisi, lengkapi di Bagian & Akun.';
+            }
+
+            try {
+                Spmb::terbitkan($locked, Auth::user());
+            } catch (\Throwable $e) {
+                report($e);
+                throw ValidationException::withMessages(['spmb' => 'SPMB gagal dibuat, persetujuan dibatalkan.']);
+            }
+
             return $nomorSpb;
         });
 
-        return back()->with('sukses', "Permintaan disetujui. SPB diterbitkan dengan nomor {$nomorTerbit}.");
+        $pesan = "Permintaan disetujui. SPB diterbitkan dengan nomor {$nomorTerbit}.";
+        if ($peringatan) {
+            $pesan .= ' ' . $peringatan;
+        }
+        return back()->with('sukses', $pesan);
     })->name('permintaan.setujui');
+
+    Route::post('/permintaan/{permintaan}/terbitkan-spmb', function (Request $request, Permintaan $permintaan) {
+        abort_unless($permintaan->status === 'disetujui', 403);
+        abort_unless(! $permintaan->spmb, 403);
+
+        try {
+            Spmb::terbitkan($permintaan->load(['user', 'bagian']), Auth::user());
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['spmb' => 'SPMB gagal dibuat: '.$e->getMessage()]);
+        }
+
+        return back()->with('sukses', 'SPMB berhasil diterbitkan.');
+    })->name('permintaan.terbitkan-spmb');
 
     Route::post('/permintaan/{permintaan}/tolak', function (Request $request, Permintaan $permintaan) {
         $validated = $request->validate([
@@ -828,15 +861,25 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
         $data = $request->validate([
             'format_nomor_spb' => 'nullable|string|max:100',
             'nomor_mulai' => 'nullable|integer|min:1',
+            'format_nomor_spmb_dok' => 'nullable|string|max:100',
+            'nomor_mulai_spmb' => 'nullable|integer|min:1',
         ]);
+
+        if (filled($data['format_nomor_spmb_dok'] ?? null) && ! str_contains($data['format_nomor_spmb_dok'], '{urut}')) {
+            return back()->withErrors(['format_nomor_spmb_dok' => 'Format SPMB harus mengandung placeholder {urut}.'])->withInput();
+        }
+
         $bagian->update([
             'format_nomor_spb' => filled($data['format_nomor_spb'] ?? null) ? $data['format_nomor_spb'] : null,
             'nomor_mulai' => filled($data['nomor_mulai'] ?? null) ? (int) $data['nomor_mulai'] : null,
+            'format_nomor_spmb_dok' => filled($data['format_nomor_spmb_dok'] ?? null) ? $data['format_nomor_spmb_dok'] : null,
+            'nomor_mulai_spmb' => filled($data['nomor_mulai_spmb'] ?? null) ? (int) $data['nomor_mulai_spmb'] : null,
         ]);
+
         return back()->with('info', 'Penomoran SPB diperbarui.');
     });
 
-        Route::put('/akun/{user}', function (Request $request, \App\Models\User $user) {
+    Route::put('/akun/{user}', function (Request $request, \App\Models\User $user) {
         $data = $request->validate([
             'peran' => 'required|in:seksi,admin',
             'bagian_id' => 'nullable|required_if:peran,seksi|exists:bagians,id',
