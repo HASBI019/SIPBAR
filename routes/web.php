@@ -398,7 +398,7 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
             if ($bagian && $bagian->nomor_mulai && $bagian->nomor_mulai > $nomorUrut) {
                 $nomorUrut = (int) $bagian->nomor_mulai;
             }
-            // pastikan nomor_spb unik (hindari duplikat bila format/urut berubah)
+            // pastikan nomor_spb dan kombinasi tahun+nomor_urut unik (hindari duplikat)
             $coba = $nomorUrut;
             while (true) {
                 $nomorSpbCoba = empty($format)
@@ -408,7 +408,9 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
                         [str_pad((string) $coba, 2, '0', STR_PAD_LEFT), (string) $tahun, str_pad((string) $bulan, 2, '0', STR_PAD_LEFT), str_pad((string) $tanggal, 2, '0', STR_PAD_LEFT), $seksi],
                         $format
                     );
-                if (! \App\Models\Permintaan::where('nomor_spb', $nomorSpbCoba)->exists()) {
+                $ada = \App\Models\Permintaan::where('nomor_spb', $nomorSpbCoba)->exists()
+                    || \App\Models\Permintaan::where('tahun', $tahun)->where('nomor_urut', $coba)->exists();
+                if (! $ada) {
                     $nomorUrut = $coba;
                     break;
                 }
@@ -1096,9 +1098,12 @@ Route::middleware('auth')->group(function () {
         $u = auth()->user();
         abort_unless($u->role === 'admin' || $u->bagian_id == $permintaan->bagian_id, 403);
         $permintaan->load(['bagian', 'user', 'items.barang']);
+        $kertas = request()->query('kertas', 'f4');
+        if (! in_array($kertas, ['f4', 'a4'], true)) $kertas = 'f4';
         return \App\Support\Dokumen::pdf(
             view('admin.spb-pdf', ['p' => $permintaan])->render(),
-            str_replace('/', '-', $permintaan->nomor_spb).'.pdf'
+            str_replace('/', '-', $permintaan->nomor_spb).'.pdf',
+            $kertas
         );
     });
 
@@ -1107,10 +1112,56 @@ Route::middleware('auth')->group(function () {
         $u = auth()->user();
         abort_unless($u->role === 'admin' || $u->bagian_id == $permintaan->bagian_id, 403);
         $permintaan->load(['bagian', 'user', 'items.barang']);
+        $kertas = request()->query('kertas', 'f4');
+        if (! in_array($kertas, ['f4', 'a4'], true)) $kertas = 'f4';
         return \App\Support\Dokumen::word(
             \App\Support\Dokumen::spbWord($permintaan),
-            str_replace('/', '-', $permintaan->nomor_spb).'.docx'
+            str_replace('/', '-', $permintaan->nomor_spb).'.docx',
+            $kertas
         );
+    });
+
+    Route::middleware(['auth', 'can:admin'])->group(function () {
+        Route::get('/spmb/{spmb}/cetak', function (\App\Models\Spmb $spmb) {
+            abort_unless($spmb->permintaan->status === 'disetujui', 404);
+            $spmb->load(['permintaan.bagian', 'permintaan.user', 'permintaan.items.barang']);
+            $kertas = request()->query('kertas', 'a4');
+            if (! in_array($kertas, ['f4', 'a4'], true)) $kertas = 'a4';
+            return view('admin.spmb-cetak', ['p' => $spmb, 'kertas' => $kertas]);
+        });
+
+        Route::get('/spmb/{spmb}/excel', function (\App\Models\Spmb $spmb) {
+            abort_unless($spmb->permintaan->status === 'disetujui', 404);
+            $spmb->load(['permintaan.bagian', 'permintaan.user', 'permintaan.items.barang']);
+            return \App\Support\SpbExcel::unduh(
+                \App\Support\SpbExcel::spmb($spmb),
+                str_replace('/', '-', $spmb->nomor_spmb).'.xlsx'
+            );
+        });
+
+        Route::get('/spmb/{spmb}/pdf', function (\App\Models\Spmb $spmb) {
+            abort_unless($spmb->permintaan->status === 'disetujui', 404);
+            $spmb->load(['permintaan.bagian', 'permintaan.user', 'permintaan.items.barang']);
+            $kertas = request()->query('kertas', 'f4');
+            if (! in_array($kertas, ['f4', 'a4'], true)) $kertas = 'f4';
+            return \App\Support\Dokumen::pdf(
+                view('admin.spmb-cetak', ['p' => $spmb])->render(),
+                str_replace('/', '-', $spmb->nomor_spmb).'.pdf',
+                $kertas
+            );
+        });
+
+        Route::get('/spmb/{spmb}/word', function (\App\Models\Spmb $spmb) {
+            abort_unless($spmb->permintaan->status === 'disetujui', 404);
+            $spmb->load(['permintaan.bagian', 'permintaan.user', 'permintaan.items.barang']);
+            $kertas = request()->query('kertas', 'f4');
+            if (! in_array($kertas, ['f4', 'a4'], true)) $kertas = 'f4';
+            return \App\Support\Dokumen::word(
+                \App\Support\Dokumen::spmbWord($spmb),
+                str_replace('/', '-', $spmb->nomor_spmb).'.docx',
+                $kertas
+            );
+        });
     });
 });
 

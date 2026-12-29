@@ -22,7 +22,7 @@ class Laporan
 
     public static function query(array $f)
     {
-        $q = Permintaan::with(['bagian', 'user', 'items.barang'])
+        $q = Permintaan::with(['bagian', 'user', 'items.barang', 'spmb'])
             ->whereRaw('COALESCE(tanggal_disetujui, DATE(created_at)) BETWEEN ? AND ?', [$f['dari'], $f['sampai']])
             ->orderByRaw('COALESCE(tanggal_disetujui, DATE(created_at)) DESC')
             ->orderByDesc('id');

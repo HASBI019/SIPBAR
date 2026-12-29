@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use PhpOffice\PhpWord\IOFactory;
@@ -12,7 +13,12 @@ use PhpOffice\PhpWord\SimpleType\Jc;
 
 class Dokumen
 {
-    public static function pdf(string $html, string $nama)
+    private static function tanggalHariIni(): string
+    {
+        return Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('j F Y');
+    }
+
+    public static function pdf(string $html, string $nama, string $kertas = 'a4')
     {
         $opsi = new Options();
         $opsi->set('defaultFont', 'Helvetica');
@@ -20,7 +26,13 @@ class Dokumen
 
         $d = new Dompdf($opsi);
         $d->loadHtml($html, 'UTF-8');
-        $d->setPaper([0, 0, 609.4488, 935.4331]); // F4: 215 x 330 mm
+
+        if ($kertas === 'a4') {
+            $d->setPaper([0, 0, 595.2756, 841.8898]); // A4: 210 x 297 mm
+        } else {
+            $d->setPaper([0, 0, 609.4488, 935.4331]); // F4: 215 x 330 mm
+        }
+
         $d->render();
 
         return response($d->output(), 200, [
@@ -29,22 +41,30 @@ class Dokumen
         ]);
     }
 
-    public static function word(PhpWord $w, string $nama)
+    public static function word(PhpWord $w, string $nama, string $kertas = 'f4')
     {
-        return response()->streamDownload(function () use ($w) {
+        return response()->streamDownload(function () use ($w, $kertas) {
+            $section = $w->getSection();
+            if ($kertas === 'a4') {
+                $section->setPageSize(Converter::cmToTwip(21.0), Converter::cmToTwip(29.7));
+            } else {
+                $section->setPageSize(Converter::cmToTwip(21.5), Converter::cmToTwip(33.0));
+            }
             IOFactory::createWriter($w, 'Word2007')->save('php://output');
         }, $nama);
     }
 
-    private static function baru(): array
+    private static function baru(string $kertas = 'a4'): array
     {
         Settings::setOutputEscapingEnabled(true);
         $w = new PhpWord();
         $w->setDefaultFontName('Arial');
         $w->setDefaultFontSize(10);
+        $paperW = ($kertas === 'f4') ? 21.5 : 21.0;
+        $paperH = ($kertas === 'f4') ? 33.0 : 29.7;
         $s = $w->addSection([
-            'pageSizeW' => (int) Converter::cmToTwip(21.5),
-            'pageSizeH' => (int) Converter::cmToTwip(33),
+            'pageSizeW' => (int) Converter::cmToTwip($paperW),
+            'pageSizeH' => (int) Converter::cmToTwip($paperH),
             'marginLeft' => (int) Converter::cmToTwip(2),
             'marginRight' => (int) Converter::cmToTwip(2),
             'marginTop' => (int) Converter::cmToTwip(2),
@@ -55,7 +75,7 @@ class Dokumen
 
     public static function spbWord($p): PhpWord
     {
-        [$w, $s] = self::baru();
+        [$w, $s] = self::baru('f4');
         $kode = 'REQ-'.$p->created_at->format('Y').'-'.str_pad($p->id, 3, '0', STR_PAD_LEFT);
         $tgl = Laporan::tanggal($p->tanggal_disetujui ?? $p->created_at);
         $rapat = ['spaceAfter' => 40, 'spaceBefore' => 40];
@@ -153,9 +173,148 @@ class Dokumen
         return $w;
     }
 
+    public static function spmbWord($s): PhpWord
+    {
+        [$w, $sec] = self::baru();
+        $p = $s->permintaan;
+        $kode = 'REQ-'.$p->created_at->format('Y').'-'.str_pad($s->permintaan_id, 3, '0', STR_PAD_LEFT);
+        $rapat = ['spaceAfter' => 40, 'spaceBefore' => 40];
+        $tengah = ['alignment' => Jc::CENTER, 'spaceAfter' => 0];
+
+        // Kop: rata tengah, garis di bawah (sama seperti PDF)
+        $sec->addText('PEMERINTAH REPUBLIK INDONESIA - UNIT PENGELOLA PERSEDIAAN BMN',
+            ['size' => 8, 'color' => '475569'], ['alignment' => Jc::CENTER, 'spaceAfter' => 0]);
+        $sec->addText('Kantor Pelayanan Perbendaharaan Negara (KPPN) Tasikmalaya',
+            ['bold' => true, 'size' => 14], ['alignment' => Jc::CENTER, 'spaceAfter' => 0]);
+        $sec->addText('Kode Permintaan: '.$kode, ['size' => 8, 'color' => '64748B'],
+            ['alignment' => Jc::CENTER, 'borderBottomSize' => 12, 'borderBottomColor' => '0F172A', 'spaceAfter' => 280]);
+
+        $sec->addText('SURAT PERINTAH MENGGELUARKAN BARANG (SPMB)',
+            ['bold' => true, 'underline' => 'single', 'size' => 16], ['alignment' => Jc::CENTER, 'spaceAfter' => 0]);
+        $sec->addText('Nomor: '.$s->nomor_spmb, ['size' => 11], ['alignment' => Jc::CENTER, 'spaceAfter' => 240]);
+
+        // Blok info
+        $kotak = [
+            'borderTopSize' => 6, 'borderBottomSize' => 6, 'borderLeftSize' => 6, 'borderRightSize' => 6,
+            'borderTopColor' => 'E2E8F0', 'borderBottomColor' => 'E2E8F0',
+            'borderLeftColor' => 'E2E8F0', 'borderRightColor' => 'E2E8F0',
+            'cellMargin' => 60,
+        ];
+        $latar = ['bgColor' => 'F8FAFC'];
+        $info = $sec->addTable($kotak);
+
+        $info->addRow();
+        $info->addCell(1500, $latar)->addText('Kanwil', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(4000, $latar)->addText('Kanwil DJPb Propinsi Jawa Barat', null, $rapat);
+        $info->addCell(1500, $latar)->addText('Tanggal Terbit', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(2400, $latar)->addText($tgl, null, $rapat);
+
+        $info->addRow();
+        $info->addCell(1500, $latar)->addText('Kantor', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(4000, $latar)->addText('KPPN Tasikmalaya', null, $rapat);
+        $info->addCell(1500, $latar)->addText('Pemohon', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(2400, $latar)->addText((string) ($p->user?->name ?? '-'), null, $rapat);
+
+        $info->addRow();
+        $info->addCell(1500, $latar)->addText('Seksi/Subbag', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(8150, $latar + ['gridSpan' => 4])->addText((string) ($p->bagian->nama ?? '-'), null, $rapat);
+
+        $info->addRow();
+        $info->addCell(1500, $latar)->addText('Keperluan', ['color' => '64748B'], $rapat);
+        $info->addCell(250, $latar)->addText(':', null, $rapat);
+        $info->addCell(8150, $latar + ['gridSpan' => 4])->addText((string) ($p->keperluan ?: '-'), null, $rapat);
+
+        $sec->addTextBreak(1);
+
+        // Tabel barang
+        $t = $sec->addTable(['borderSize' => 6, 'borderColor' => 'CBD5E1', 'cellMargin' => 70]);
+        $t->addRow();
+        $kolom = [['No.', 700, Jc::LEFT], ['Nama Barang', 4300, Jc::LEFT], ['Kode Barang', 2300, Jc::LEFT], ['Jumlah', 1100, Jc::RIGHT], ['Satuan', 1500, Jc::LEFT]];
+        foreach ($kolom as [$jdl, $lebar, $rata]) {
+            $t->addCell($lebar, ['bgColor' => '102A4C'])->addText($jdl, ['bold' => true, 'color' => 'FFFFFF'], ['alignment' => $rata, 'spaceAfter' => 0]);
+        }
+        foreach ($p->items as $n => $i) {
+            $t->addRow();
+            $t->addCell(700)->addText((string) ($n + 1), null, ['spaceAfter' => 0]);
+            $t->addCell(4300)->addText((string) ($i->barang?->nama ?? $i->nama_barang_baru), null, ['spaceAfter' => 0]);
+            $t->addCell(2300)->addText((string) ($i->barang?->kode ?? ''), null, ['spaceAfter' => 0]);
+            $t->addCell(1100)->addText((string) ($i->jumlah_disetujui ?? $i->jumlah), null, ['alignment' => Jc::RIGHT, 'spaceAfter' => 0]);
+            $t->addCell(1500)->addText(ucfirst(strtolower($i->satuan)), null, ['spaceAfter' => 0]);
+        }
+
+        // Tanda tangan: dikunci di pojok kanan/bawah halaman (seperti SPB, tapi memuat 3 pihak untuk SPMB)
+        $kotak = $sec->addTextBox([
+            'width' => Converter::cmToPoint(16.5),
+            'height' => Converter::cmToPoint(7.0),
+            'positioning' => 'absolute',
+            'posHorizontal' => 'right',
+            'posHorizontalRel' => 'margin',
+            'posVertical' => 'bottom',
+            'posVerticalRel' => 'margin',
+            'wrappingStyle' => 'square',
+            'innerMargin' => 0,
+            'borderSize' => 0,
+            'borderColor' => 'FFFFFF',
+        ]);
+
+        // Tabel di dalam TextBox agar rapi 2 kolom
+        $ttd = $kotak->addTable([
+            'borderSize' => 0,
+            'cellMargin' => 20,
+        ]);
+
+        // Baris 1: Tanggal (Diterima & Dikeluarkan)
+        $ttd->addRow();
+        $ttd->addCell(4000)->addText('Diterima tanggal '.self::tanggalHariIni(), null, $tengah);
+        $ttd->addCell(4000)->addText('Dikeluarkan tanggal '.self::tanggalHariIni(), null, $tengah);
+
+        // Baris 2: Jabatan
+        $ttd->addRow();
+        $ttd->addCell(4000)->addText((string) ($s->kasie_jabatan ?: 'Kepala Seksi'), null, $tengah);
+        $ttd->addCell(4000)->addText('Petugas Pengelola Barang', null, $tengah);
+
+        // Baris 3: Ruang TTD (Space)
+        $ttd->addRow();
+        $ttd->addCell(4000)->addText("\n", null, $tengah);
+        $ttd->addCell(4000)->addText("\n", null, $tengah);
+
+        // Baris 4: Nama & NIP
+        $ttd->addRow();
+        $cellKiri = $ttd->addCell(4000);
+        $cellKiri->addText((string) ($s->kasie_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
+        if ($s->kasie_nip) {
+            $cellKiri->addText('NIP '.$s->kasie_nip, null, $tengah);
+        }
+
+        $cellKanan = $ttd->addCell(4000);
+        $cellKanan->addText((string) ($s->pengelola_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
+        if ($s->pengelola_nip) {
+            $cellKanan->addText('NIP '.$s->pengelola_nip, null, $tengah);
+        }
+
+        // Baris 5: KPB (Kuasa Pengguna Barang) di bawah kanan
+        $ttd->addRow();
+        $ttd->addCell(4000)->addText('', null, $tengah);
+        $cellKpb = $ttd->addCell(4000);
+        $cellKpb->addText('Tasikmalaya, '.self::tanggalHariIni(), null, $tengah);
+        $cellKpb->addText((string) ($s->kpb_jabatan ?: 'Kuasa Pengguna Barang'), null, $tengah);
+        $cellKpb->addText("\n", null, $tengah);
+        $cellKpb->addText((string) ($s->kpb_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
+        if ($s->kpb_nip) {
+            $cellKpb->addText('NIP '.$s->kpb_nip, null, $tengah);
+        }
+
+        return $w;
+    }
+
     public static function laporanWord($rows, array $f, $bagian): PhpWord
     {
-        [$w, $s] = self::baru();
+        [$w, $s] = self::baru('f4');
 
         $s->addText('LAPORAN PERMINTAAN & PENGELUARAN BARANG', ['bold' => true, 'size' => 13], ['alignment' => Jc::CENTER]);
         $s->addText('KPPN Tasikmalaya', null, ['alignment' => Jc::CENTER]);

@@ -20,3 +20,8 @@
 .doc .mono{font-family:inherit;font-weight:400}
 .doc .ruang{height:70px}
 .doc .nip{display:block;margin-top:3px}
+.ttd-table{width:100%;border-collapse:collapse}
+.ttd-table td{padding:0;border:0;vertical-align:top}
+.ttd-table .ruang{height:70px}
+.ttd-wrapper{page-break-inside: avoid; position: absolute; bottom: 0; left: 0; width: 100%;}
+.ttd-pengganjal{height: 320px; page-break-after: avoid;}

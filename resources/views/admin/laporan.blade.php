@@ -55,8 +55,10 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
                 <summary class="btn btn-hijau"><i data-lucide="download"></i>Export<i data-lucide="chevron-down"></i></summary>
                 <div class="ekspor-isi">
                     <a href="/laporan/export?{{ $qs }}"><i data-lucide="file-spreadsheet"></i>Excel (.xlsx)</a>
-                    <a href="/laporan/pdf?{{ $qs }}"><i data-lucide="file-text"></i>PDF</a>
-                    <a href="/laporan/word?{{ $qs }}"><i data-lucide="file-pen-line"></i>Word</a>
+                    <a href="/laporan/pdf?{{ $qs }}&kertas=f4"><i data-lucide="file-text"></i>PDF (F4)</a>
+                    <a href="/laporan/pdf?{{ $qs }}&kertas=a4"><i data-lucide="file-text"></i>PDF (A4)</a>
+                    <a href="/laporan/word?{{ $qs }}&kertas=f4"><i data-lucide="file-pen-line"></i>Word (F4)</a>
+                    <a href="/laporan/word?{{ $qs }}&kertas=a4"><i data-lucide="file-pen-line"></i>Word (A4)</a>
                 </div>
             </details>
         </div>
@@ -91,7 +93,7 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
 
 <div class="panel">
     <table>
-        <tr><th>Nomor SPB / Kode</th><th>Tanggal</th><th>Bagian / Seksi</th><th>Keperluan &amp; Rincian Barang</th><th>Status</th><th style="text-align:right">SPB</th></tr>
+        <tr><th>Nomor SPB / Kode</th><th>Tanggal</th><th>Bagian / Seksi</th><th>Keperluan &amp; Rincian Barang</th><th>Status</th><th style="text-align:right">SPB</th><th style="text-align:right">SPMB</th></tr>
         @forelse ($daftar as $p)
             <tr>
                 <td>
@@ -116,6 +118,13 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
                         <button type="button" class="btn btn-krem" onclick="document.getElementById('s{{ $p->id }}').showModal()"><i data-lucide="file-text"></i>Lihat SPB</button>
                     @endif
                 </td>
+                <td style="text-align:right">
+                    @if ($p->spmb)
+                        <button type="button" class="btn btn-krem" onclick="document.getElementById('spmb{{ $p->id }}').showModal()"><i data-lucide="file-text"></i>Lihat SPMB</button>
+                    @else
+                        -
+                    @endif
+                </td>
             </tr>
         @empty
             <tr><td colspan="6">Tidak ada data pada filter ini.</td></tr>
@@ -137,12 +146,53 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
             <div><b>Dokumen Resmi Surat Permintaan Barang</b><br><span class="mono" style="font-size:13px">{{ $p->nomor_spb }}</span></div>
             <div class="aksi">
                 <a class="btn btn-hijau" href="/spb/{{ $p->id }}/excel"><i data-lucide="file-spreadsheet"></i>Excel</a>
-                <a class="btn btn-emas" href="/spb/{{ $p->id }}/pdf"><i data-lucide="file-text"></i>PDF</a>
-                <a class="btn" href="/spb/{{ $p->id }}/word"><i data-lucide="file-pen-line"></i>Word</a>
+                <details class="ekspor" style="display:inline-block">
+                    <summary class="btn btn-emas"><i data-lucide="file-text"></i>PDF <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi" style="min-width:100px">
+                        <a href="/spb/{{ $p->id }}/pdf?kertas=f4">F4</a>
+                        <a href="/spb/{{ $p->id }}/pdf?kertas=a4">A4</a>
+                    </div>
+                </details>
+                <details class="ekspor" style="display:inline-block">
+                    <summary class="btn"><i data-lucide="file-pen-line"></i>Word <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi" style="min-width:100px">
+                        <a href="/spb/{{ $p->id }}/word?kertas=f4">F4</a>
+                        <a href="/spb/{{ $p->id }}/word?kertas=a4">A4</a>
+                    </div>
+                </details>
                 <button type="button" class="m-x" onclick="this.closest('dialog').close()">&times;</button>
             </div>
         </div>
         <div class="spb-isi">@include('admin._spb', ['p' => $p])</div>
+    </dialog>
+    @endif
+@endforeach
+
+@foreach ($daftar as $p)
+    @if ($p->status === 'disetujui' && $p->spmb)
+    <dialog class="spb" id="spmb{{ $p->id }}">
+        <div class="spb-kepala">
+            <div><b>Dokumen Resmi Surat Perintah Mengeluarkan Barang</b><br><span class="mono" style="font-size:13px">{{ $p->spmb->nomor_spmb }}</span></div>
+            <div class="aksi">
+                <a class="btn btn-hijau" href="/spmb/{{ $p->spmb->id }}/excel"><i data-lucide="file-spreadsheet"></i>Excel</a>
+                <details class="ekspor" style="display:inline-block">
+                    <summary class="btn btn-emas"><i data-lucide="file-text"></i>PDF <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi" style="min-width:100px">
+                        <a href="/spmb/{{ $p->spmb->id }}/pdf?kertas=f4">F4</a>
+                        <a href="/spmb/{{ $p->spmb->id }}/pdf?kertas=a4">A4</a>
+                    </div>
+                </details>
+                <details class="ekspor" style="display:inline-block">
+                    <summary class="btn"><i data-lucide="file-pen-line"></i>Word <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi" style="min-width:100px">
+                        <a href="/spmb/{{ $p->spmb->id }}/word?kertas=f4">F4</a>
+                        <a href="/spmb/{{ $p->spmb->id }}/word?kertas=a4">A4</a>
+                    </div>
+                </details>
+                <button type="button" class="m-x" onclick="this.closest('dialog').close()">&times;</button>
+            </div>
+        </div>
+        <div class="spb-isi">@include('admin._spmb', ['p' => $p->spmb])</div>
     </dialog>
     @endif
 @endforeach
