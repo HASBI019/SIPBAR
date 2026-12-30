@@ -108,26 +108,27 @@ dialog.lp::backdrop{background:rgba(15,23,42,.55)}
 <body>
 <div class="kartu-login">
     <div class="panggung">
-        <div class="bola besar">
-            <div class="merek"><div class="logo">SB</div><div>SiPBar<small>Sistem Permintaan Barang</small></div></div>
-            <div class="salam">SELAMAT DATANG</div>
-            <div class="sub">PORTAL PERSEDIAAN KANTOR PEMERINTAH</div>
-            <p class="paragraf">Ajukan kebutuhan operasional harian setiap seksi, pantau statusnya, dan terbitkan Surat Permintaan Barang (SPB) resmi secara tertib dan terukur.</p>
+        <div class="bola besar" style="align-items: center; text-align: center; padding: 0 16% 8% 16%;">
+            <div class="merek" style="margin-bottom: 30px; justify-content: center; width: 100%;">
+                <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 85%; max-height: 130px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));">
+            </div>
+            <div class="salam" style="font-size: clamp(22px, 4vh, 34px); letter-spacing: 0.08em; margin-top: 10px;">SELAMAT DATANG</div>
+            <div class="sub" style="margin-top: 8px; font-size: clamp(11px, 1.5vh, 13px); color: #e0b43c; letter-spacing: 0.15em;">PORTAL PERSEDIAAN KANTOR PEMERINTAH</div>
         </div>
         <div class="bola k1"></div>
         <div class="bola k2"></div>
     </div>
     <div class="k3"></div>
-       <div class="hero-hp">
-        <div class="logo">SB</div>
-        <div class="nama">SiPBar</div>
-        <div class="tag">Sistem Permintaan Barang</div>
+    <div class="hero-hp" style="padding: 90px 24px 24px;">
+        <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 200px; max-height: 100px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.2));">
     </div>
 
     <main class="kanan">
         <form class="form" method="POST" action="/login">
             @csrf
-            <div class="merek-hp"><div class="logo">SB</div><div>SiPBar<small>Sistem Permintaan Barang</small></div></div>
+            <div class="merek-hp" style="margin-bottom: 20px; text-align: center;">
+                <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 160px; max-height: 80px; object-fit: contain;">
+            </div>
 
             <h2>Masuk</h2>
             <p class="ket">Gunakan akun yang telah terdaftar oleh Admin.</p>

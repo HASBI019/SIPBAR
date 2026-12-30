@@ -189,7 +189,9 @@ $menu = $admin ? [
 @endphp
 <div class="gelap" id="gelap"></div>
 <aside class="sidebar">
-    <div class="merek"><div class="logo">SB</div><div>SiPBar<small>Sistem Permintaan Barang</small></div></div>
+    <div class="merek" style="padding: 16px 20px; justify-content: center;">
+        <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 100%; max-height: 75px; object-fit: contain;">
+    </div>
     <div class="peran"><small>{{ $admin ? 'Administrator Persediaan' : 'Unit Pemohon' }}</small><b>{{ $admin ? 'Pengelola BMN' : (auth()->user()->bagian->nama ?? auth()->user()->name) }}</b></div>
     <nav class="menu">
         @foreach ($menu as [$url, $nama, $ikon, $jumlah])
