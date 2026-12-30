@@ -301,6 +301,13 @@ dialog{ overflow:auto}
                                         <a href="/spmb/{{ $p->spmb->id }}/word?kertas=a4">A4</a>
                                     </div>
                                 </details>
+                                <details class="ekspor" style="display:inline-block">
+                                    <summary class="btn btn-biru" style="padding:4px 8px;font-size:12px"><i data-lucide="file-text"></i>SPB <i data-lucide="chevron-down"></i></summary>
+                                    <div class="ekspor-isi" style="min-width:95px">
+                                        <a href="/spb/{{ $p->id }}/word?kertas=f4">Word (F4)</a>
+                                        <a href="/spb/{{ $p->id }}/pdf?kertas=f4">PDF (F4)</a>
+                                    </div>
+                                </details>
                             </div>
                         </div>
                     @endif

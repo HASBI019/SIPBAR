@@ -1060,12 +1060,17 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
         $request->validate(['dari' => 'nullable|date', 'sampai' => 'nullable|date']);
         $f = \App\Support\Laporan::filter($request);
         $dasar = \App\Support\Laporan::query($f);
+
+        $per = (int) $request->query('per', 10);
+        if (! in_array($per, [5, 8, 10, 20], true)) $per = 10;
+
         $ids = (clone $dasar)->pluck('id');
         $items = PermintaanItem::whereIn('permintaan_id', $ids);
 
         return view('admin.laporan', [
-            'daftar' => $dasar->paginate(10)->withQueryString(),
+            'daftar' => $dasar->paginate($per)->withQueryString(),
             'f' => $f,
+            'per' => $per,
             'jumlahPermintaan' => $ids->count(),
             'jumlahItem' => (clone $items)->count(),
             'volume' => (int) (clone $items)->sum(DB::raw('COALESCE(jumlah_disetujui, jumlah)')),

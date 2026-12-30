@@ -4,169 +4,642 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masuk - SiPBar</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
 <style>
-*{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;padding:14px;background:#eef2f7;font-family:'DM Sans','Segoe UI',sans-serif;font-size:14px;color:#475569}
-h1,h2{font-family:'Plus Jakarta Sans','Segoe UI',sans-serif;margin:0}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-/* kartu utama */
-.kartu-login{--H:calc(100vh - 28px);position:relative;height:var(--H);background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 40px rgba(15,23,42,.10)}
-@supports (height:100dvh){.kartu-login{--H:calc(100dvh - 28px)}}
+html, body {
+    min-height: 100%;
+}
 
-/* panggung persegi (sisi = tinggi kartu) tempat lingkaran-lingkaran */
-.panggung{position:absolute;left:0;top:0;height:100%;aspect-ratio:1/1}
-.bola{position:absolute;border-radius:50%}
-.besar{left:-1%;top:-6%;width:92%;height:92%;z-index:1;
-    background:radial-gradient(circle at 30% 25%,#2c3f5c,#102a4c 55%,#0b2140);
-    display:flex;flex-direction:column;justify-content:center;padding:0 19% 17% 16%;color:#d5deea}
-.k1{left:-14%;top:66%;width:44%;height:44%;z-index:2;background:linear-gradient(135deg,#27507f,#1d3a5f)}
-.k2{left:46%;top:68%;width:32%;height:32%;z-index:3;background:linear-gradient(135deg,#2f5f9a,#24456f);box-shadow:0 14px 34px rgba(11,33,64,.30)}
-.k3{position:absolute;right:-2%;bottom:-9%;height:26%;aspect-ratio:1/1;border-radius:50%;z-index:1;background:linear-gradient(135deg,#e0b43c,#c99d25)}
+body {
+    min-height: 100vh;
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(135deg, #1b72c9, #0958a8);
+    color: #334155;
+}
 
-/* teks dalam lingkaran */
-.merek{display:flex;gap:12px;align-items:center;color:#fff;font-size:18px;font-weight:700;margin-bottom:3.5vh}
-.logo{width:46px;height:46px;border-radius:10px;background:#c99d25;color:#102a4c;display:flex;align-items:center;justify-content:center;font-weight:700}
-.merek small{display:block;font-size:12px;font-weight:400;color:#e0b43c}
-.salam{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:#fff;font-size:clamp(24px,5vh,44px);letter-spacing:.04em;line-height:1.1}
-.sub{margin-top:10px;color:#e0b43c;font-weight:700;letter-spacing:.12em;font-size:clamp(11px,1.6vh,13px)}
-.paragraf{line-height:1.7;margin:2vh 0 0;font-size:clamp(12px,1.7vh,14px)}
+button, input {
+    font-family: inherit;
+}
 
-/* form kanan */
-.kanan{position:absolute;z-index:4;top:0;bottom:0;left:calc(var(--H) * .92);right:0;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
-.form{width:100%;max-width:400px;margin:auto 0}
-.form h2{color:#1e293b;font-size:clamp(30px,5.4vh,44px)}
-.ket{margin:8px 0 0;line-height:1.5}
-.kolom{position:relative;margin-top:16px}
-.kolom .ikon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#102a4c;pointer-events:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input[type=text],input[type=password]{width:100%;height:54px;padding:0 74px 0 48px;background:#f1f5f9;border:0;border-radius:12px;font:inherit;font-size:15px;color:#0f172a}
-input::placeholder{color:#94a3b8}
-input[type=text]:focus,input[type=password]:focus{outline:none;background:#e9eef5;box-shadow:0 0 0 2px rgba(16,42,76,.25)}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f1f5f9 inset;-webkit-text-fill-color:#0f172a}
-.mata{position:absolute;right:14px;top:50%;transform:translateY(-50%);border:0;background:none;color:#102a4c;font:700 12px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:6px}
-.baris-ingat{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px}
-.baris-ingat label{display:flex;gap:8px;align-items:center;cursor:pointer;color:#475569}
-.baris-ingat input{width:16px;height:16px;accent-color:#102a4c}
-.lupa{background:none;border:0;color:#102a4c;font:700 13px 'DM Sans',sans-serif;cursor:pointer;padding:0}
-.lupa:hover{text-decoration:underline}
-.masuk{width:100%;height:54px;margin-top:22px;border:0;border-radius:12px;background:#102a4c;color:#fff;font:700 16px 'DM Sans',sans-serif;cursor:pointer;transition:.15s;box-shadow:0 8px 20px rgba(16,42,76,.25)}
-.masuk:hover{background:#0b2140}
-.galat{margin-top:16px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:10px;font-size:13px}
-.catatan{text-align:center;margin:26px 0 0;font-size:12.5px;line-height:1.6;color:#64748b}
-.merek-hp{display:none}
+/* ==============================
+   KARTU LOGIN
+================================ */
 
-dialog.lp{border:0;border-radius:16px;padding:0;width:min(400px,92vw);box-shadow:0 20px 50px rgba(15,23,42,.35)}
-dialog.lp::backdrop{background:rgba(15,23,42,.55)}
-.lp-isi{padding:26px;text-align:center}
-.lp-isi h3{margin:0 0 8px;font-family:'Plus Jakarta Sans',sans-serif;color:#102a4c;font-size:19px}
-.lp-isi p{margin:0 0 20px;line-height:1.6}
-.lp-isi button{height:44px;padding:0 28px;border:0;border-radius:10px;background:#102a4c;color:#fff;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.kartu-login {
+    position: relative;
+    width: min(1020px, 100%);
+    min-height: 560px;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 28px 65px rgba(0, 35, 85, 0.30);
+}
 
-.hero-hp{display:none}
+/* ==============================
+   DEKORASI BOLA 3D
+================================ */
 
-@media (max-width:900px){
-    body{padding:0;background:#f6f2e7}
-    .kartu-login{display:flex;flex-direction:column;height:auto;min-height:100dvh;border-radius:0;box-shadow:none;overflow:visible;background:#f6f2e7}
-    .panggung,.k3{display:none}
+.bola-3d {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 30% 28%, #4da1f0 0%, #1971c7 48%, #07468c 100%);
+    box-shadow: 12px 18px 36px rgba(4, 42, 92, 0.28);
+}
 
-    /* banner yang memudar ke bawah */
-    .hero-hp{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden;padding:120px 24px 14px}
-    .hero-hp::before{content:"";position:absolute;left:0;right:0;top:0;height:270px;
-        background:
-            radial-gradient(circle at 12% 18%,rgba(224,180,60,.38) 0,rgba(224,180,60,0) 36%),
-            radial-gradient(circle at 88% 8%,rgba(70,115,170,.65) 0,rgba(70,115,170,0) 46%),
-            linear-gradient(180deg,#0b2140 0%,#102a4c 36%,rgba(16,42,76,.5) 68%,#f6f2e7 100%)}
-    .hero-hp>*{position:relative;z-index:1}
-    .hero-hp .logo{width:78px;height:78px;font-size:26px;border-radius:22px;box-shadow:0 0 0 6px rgba(246,242,231,.9),0 14px 30px rgba(16,42,76,.28)}
-    .hero-hp .nama{margin-top:16px;color:#102a4c;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:26px}
-    .hero-hp .tag{color:#64748b;font-size:13px;margin-top:2px}
+/* Lingkaran biru raksasa di kiri (melengkung ke kanan) */
+.bola-utama {
+    width: 780px;
+    height: 780px;
+    top: -135px;
+    left: -260px;
+    background: radial-gradient(circle at 28% 25%, #2e84d8 0%, #0e62b5 52%, #084487 100%);
+    box-shadow: 10px 0 30px rgba(7, 56, 112, 0.12);
+    z-index: 1;
+}
 
-    /* form */
-    .kanan{position:static;flex:1;background:none;margin:0;border-radius:0;align-items:flex-start;padding:14px 30px 34px;overflow:visible}
-    .form{max-width:440px;margin:0 auto}
-    .merek-hp{display:none}
-    .form h2{text-align:center;font-size:20px;color:#102a4c}
-    .form h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#c99d25;margin:8px auto 0}
-    .ket{text-align:center;font-size:13px;margin-top:10px}
+/* Bola kecil terpotong di kiri bawah */
+.bola-kiri-bawah {
+    width: 240px;
+    height: 240px;
+    bottom: -95px;
+    left: -55px;
+    z-index: 3;
+}
 
-    .kolom{margin-top:18px}
-    .kolom .ikon{display:none}
-    .kolom label.sr{position:static;width:auto;height:auto;clip:auto;overflow:visible;display:block;font-size:12px;color:#64748b;margin-bottom:2px}
-    input[type=text],input[type=password]{height:40px;padding:0 64px 6px 0;background:transparent;border:0;border-bottom:1.5px solid #cfc8b0;border-radius:0;font-size:16px}
-    input[type=text]:focus,input[type=password]:focus{background:transparent;box-shadow:none;border-bottom-color:#102a4c}
-    input:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #f6f2e7 inset;-webkit-text-fill-color:#0f172a}
-    .mata{right:0;top:auto;bottom:6px;transform:none}
+/* Bola sedang di tengah bawah (menimpa lengkungan) */
+.bola-tengah {
+    width: 235px;
+    height: 235px;
+    bottom: 22px;
+    left: 225px;
+    z-index: 4;
+}
 
-    .baris-ingat{margin-top:16px}
-    .masuk{height:52px;margin-top:24px;border-radius:999px;box-shadow:0 10px 22px rgba(16,42,76,.28)}
-    .catatan{margin-top:22px}
+/* Bola terpotong di pojok kanan bawah */
+.bola-kanan-bawah {
+    width: 190px;
+    height: 190px;
+    bottom: -75px;
+    right: -65px;
+    z-index: 2;
+}
+
+/* ==============================
+   BAGIAN KIRI (TEKS WELCOME)
+================================ */
+
+.panggung {
+    position: relative;
+    width: 50%;
+    min-height: 560px;
+    display: flex;
+    align-items: flex-start;
+    padding: 115px 40px 60px 85px;
+    color: #ffffff;
+    z-index: 5;
+}
+
+.panggung-isi {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    text-align: left;
+}
+
+.salam {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    line-height: 1.15;
+    margin-bottom: 10px;
+}
+
+.sub {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.94);
+    margin-bottom: 20px;
+}
+
+.deskripsi {
+    font-size: 12.5px;
+    line-height: 1.85;
+    color: rgba(255, 255, 255, 0.80);
+}
+
+/* ==============================
+   BAGIAN KANAN (FORM)
+================================ */
+
+.kanan {
+    flex: 1;
+    min-width: 0;
+    padding: 60px 70px 55px 55px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 5;
+}
+
+.form {
+    width: 100%;
+    max-width: 350px;
+}
+
+.form h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #2b3445;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.ket {
+    font-size: 12.5px;
+    color: #8c98a9;
+    margin-bottom: 28px;
+    line-height: 1.65;
+}
+
+/* ==============================
+   INPUT
+================================ */
+
+.kolom {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.kolom input {
+    width: 100%;
+    height: 52px;
+    padding: 0 58px 0 48px;
+    background: #f3f5f8;
+    border: 1px solid #eef1f5;
+    border-radius: 10px;
+    outline: none;
+    font-size: 13.5px;
+    color: #334155;
+    transition: all 0.25s ease;
+}
+
+.kolom input::placeholder {
+    color: #9aa5b4;
+}
+
+.kolom input:focus {
+    background: #ffffff;
+    border-color: #0e5ca8;
+    box-shadow: 0 0 0 3px rgba(14, 92, 168, 0.10);
+}
+
+.kolom .ikon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: #475569;
+    pointer-events: none;
+}
+
+.tombol-lihat {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #0e5ca8;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+}
+
+/* ==============================
+   INGAT SAYA & LUPA SANDI
+================================ */
+
+.baris-ingat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 24px;
+    font-size: 12px;
+}
+
+.baris-ingat label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.baris-ingat input {
+    accent-color: #0c4d91;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.baris-ingat a {
+    color: #0c58a6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.baris-ingat a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   TOMBOL LOGIN
+================================ */
+
+.masuk {
+    width: 100%;
+    height: 50px;
+    background: #0c4b8e;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 18px rgba(12, 75, 142, 0.22);
+}
+
+.masuk:hover {
+    background: #093b70;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(12, 75, 142, 0.30);
+}
+
+/* ==============================
+   PEMISAH & FOOTER
+================================ */
+
+.footer-login {
+    text-align: center;
+    margin-top: 26px;
+    font-size: 12px;
+    color: #8c98a9;
+}
+
+.footer-login a {
+    color: #0c58a6;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.footer-login a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   ERROR
+================================ */
+
+.galat {
+    margin-bottom: 15px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    font-size: 12px;
+}
+
+/* ==============================
+   DIALOG LUPA KATA SANDI
+================================ */
+
+.lp {
+    border: none;
+    border-radius: 18px;
+    padding: 30px;
+    width: min(400px, calc(100% - 30px));
+    margin: auto;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+}
+
+.lp::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.lp-isi h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    color: #172033;
+}
+
+.lp-isi p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 12px 0 24px;
+    line-height: 1.8;
+}
+
+.lp-isi button {
+    width: 100%;
+    background: #0c4b8e;
+    color: #ffffff;
+    border: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ==============================
+   RESPONSIVE TABLET
+================================ */
+
+@media(max-width: 900px) {
+    .bola-utama {
+        width: 680px;
+        height: 680px;
+        left: -270px;
+    }
+
+    .bola-tengah {
+        width: 190px;
+        height: 190px;
+        left: 190px;
+    }
+
+    .panggung {
+        padding: 95px 30px 50px 50px;
+    }
+
+    .kanan {
+        padding: 45px 40px 45px 30px;
+    }
+
+    .salam {
+        font-size: 33px;
+    }
+}
+
+/* ==============================
+   RESPONSIVE HP
+================================ */
+
+@media(max-width: 680px) {
+    body {
+        padding: 15px;
+    }
+
+    .kartu-login {
+        flex-direction: column;
+        min-height: auto;
+        border-radius: 20px;
+    }
+
+    .bola-utama {
+        width: 620px;
+        height: 620px;
+        top: -360px;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .bola-kiri-bawah {
+        width: 120px;
+        height: 120px;
+        top: 150px;
+        bottom: auto;
+        left: -40px;
+    }
+
+    .bola-tengah {
+        width: 110px;
+        height: 110px;
+        top: 165px;
+        bottom: auto;
+        left: auto;
+        right: -25px;
+    }
+
+    .bola-kanan-bawah {
+        width: 120px;
+        height: 120px;
+        bottom: -60px;
+        right: -45px;
+    }
+
+    .panggung {
+        width: 100%;
+        min-height: 230px;
+        padding: 45px 28px 35px;
+        align-items: center;
+    }
+
+    .panggung-isi {
+        max-width: 100%;
+        text-align: center;
+    }
+
+    .salam {
+        font-size: 30px;
+    }
+
+    .sub {
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+    .deskripsi {
+        font-size: 11.5px;
+        max-width: 280px;
+        margin: 0 auto;
+    }
+
+    .kanan {
+        padding: 45px 26px 40px;
+    }
+
+    .form h2 {
+        font-size: 29px;
+    }
 }
 </style>
 </head>
+
 <body>
+
 <div class="kartu-login">
+
+    <!-- BOLA DEKORASI 3D -->
+    <div class="bola-3d bola-utama"></div>
+    <div class="bola-3d bola-kiri-bawah"></div>
+    <div class="bola-3d bola-tengah"></div>
+    <div class="bola-3d bola-kanan-bawah"></div>
+
+    <!-- BAGIAN KIRI -->
     <div class="panggung">
-        <div class="bola besar" style="align-items: center; text-align: center; padding: 0 16% 8% 16%;">
-            <div class="merek" style="margin-bottom: 30px; justify-content: center; width: 100%;">
-                <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 85%; max-height: 130px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));">
+        <div class="panggung-isi">
+            <div class="salam">
+                SELAMAT DATANG
             </div>
-            <div class="salam" style="font-size: clamp(22px, 4vh, 34px); letter-spacing: 0.08em; margin-top: 10px;">SELAMAT DATANG</div>
-            <div class="sub" style="margin-top: 8px; font-size: clamp(11px, 1.5vh, 13px); color: #e0b43c; letter-spacing: 0.15em;">PORTAL PERSEDIAAN KANTOR PEMERINTAH</div>
+
+            <div class="sub">
+                PORTAL SISTEM SIPBAR
+            </div>
+
+            <p class="deskripsi">
+                Sistem Permintaan Barang untuk membantu
+                pengelolaan dan proses pengajuan kebutuhan
+                barang secara lebih mudah, cepat, dan terstruktur.
+            </p>
         </div>
-        <div class="bola k1"></div>
-        <div class="bola k2"></div>
-    </div>
-    <div class="k3"></div>
-    <div class="hero-hp" style="padding: 90px 24px 24px;">
-        <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 200px; max-height: 100px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.2));">
     </div>
 
+    <!-- BAGIAN KANAN -->
     <main class="kanan">
         <form class="form" method="POST" action="/login">
             @csrf
-            <div class="merek-hp" style="margin-bottom: 20px; text-align: center;">
-                <img src="{{ asset('logo.png') }}" alt="SiPBar" style="width: 160px; max-height: 80px; object-fit: contain;">
-            </div>
 
             <h2>Masuk</h2>
-            <p class="ket">Gunakan akun yang telah terdaftar oleh Admin.</p>
 
-            @error('username') <div class="galat">{{ $message }}</div> @enderror
+            <p class="ket">
+                Silakan masuk menggunakan akun Anda untuk mengakses sistem.
+            </p>
 
+            <!-- ERROR LOGIN -->
+            @error('username')
+                <div class="galat">
+                    {{ $message }}
+                </div>
+            @enderror
+
+            <!-- NAMA PENGGUNA -->
             <div class="kolom">
-                <label class="sr" for="username">Username</label>
-                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-                <input type="text" id="username" name="username" value="{{ old('username') }}" placeholder="Username" required autofocus autocomplete="username">
+                <svg class="ikon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/>
+                    <path d="M3 22a9 9 0 0 1 18 0H3Z"/>
+                </svg>
+
+                <input
+                    type="text"
+                    name="username"
+                    value="{{ old('username') }}"
+                    placeholder="Nama Pengguna"
+                    required
+                    autofocus
+                >
             </div>
 
+            <!-- KATA SANDI -->
             <div class="kolom">
-                <label class="sr" for="password">Password</label>
-                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-                <input id="password" name="password" type="password" placeholder="Password" required autocomplete="current-password">
-                <button class="mata" type="button" onclick="const p=document.getElementById('password'); p.type=p.type==='password'?'text':'password'; this.textContent=p.type==='password'?'Lihat':'Tutup'">Lihat</button>
+                <svg class="ikon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2ZM10 6a2 2 0 1 1 4 0v2h-4V6Zm3 10.73V19h-2v-2.27a2 2 0 1 1 2 0Z"/>
+                </svg>
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Kata Sandi"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="tombol-lihat"
+                    onclick="togglePassword()"
+                    id="lihatPassword"
+                >
+                    LIHAT
+                </button>
             </div>
 
+            <!-- INGAT SAYA -->
             <div class="baris-ingat">
-                <label><input type="checkbox" name="remember" value="1"> Ingat saya</label>
-                <button type="button" class="lupa" onclick="document.getElementById('dlg-lupa').showModal()">Lupa password?</button>
+                <label>
+                    <input type="checkbox" name="remember" value="1">
+                    Ingat saya
+                </label>
+
+                <a href="#" onclick="document.getElementById('dlg-lupa').showModal(); return false;">
+                    Lupa Kata Sandi?
+                </a>
             </div>
 
-            <button class="masuk">Masuk ke Sistem</button>
+            <!-- TOMBOL MASUK -->
+            <button type="submit" class="masuk">
+                Masuk
+            </button>
 
-            <p class="catatan">Pendaftaran akun mandiri dinonaktifkan.<br>Hubungi Admin jika memerlukan akses.</p>
+            <!-- FOOTER -->
+            <div class="footer-login">
+                Belum punya akun?
+                <a href="#" onclick="document.getElementById('dlg-lupa').showModal(); return false;">
+                    Hubungi Admin
+                </a>
+            </div>
         </form>
     </main>
+
 </div>
 
+<!-- DIALOG LUPA KATA SANDI -->
 <dialog class="lp" id="dlg-lupa">
     <div class="lp-isi">
-        <h3>Lupa password?</h3>
-        <p>Hubungi Admin (Pengelola BMN) untuk mengatur ulang password akun kamu.</p>
-        <button type="button" onclick="this.closest('dialog').close()">Mengerti</button>
+        <h3>Lupa Kata Sandi?</h3>
+        <p>
+            Silakan hubungi Administrator (Pengelola SPB)
+            untuk melakukan reset kata sandi akun Anda.
+        </p>
+        <button type="button" onclick="this.closest('dialog').close()">
+            Dimengerti
+        </button>
     </div>
 </dialog>
+
+<!-- TOAST LARAVEL -->
 <x-toast />
+
+<!-- JAVASCRIPT -->
+<script>
+function togglePassword() {
+    const password = document.getElementById('password');
+    const tombol = document.getElementById('lihatPassword');
+
+    if (password.type === 'password') {
+        password.type = 'text';
+        tombol.textContent = 'TUTUP';
+    } else {
+        password.type = 'password';
+        tombol.textContent = 'LIHAT';
+    }
+}
+</script>
+
 </body>
 </html>

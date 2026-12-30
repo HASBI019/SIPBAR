@@ -63,12 +63,9 @@
 
     @php
         $tglCetak = \App\Support\Laporan::tanggal($p->tanggal_surat ?? $p->created_at);
-        $gaya = ($tetap ?? false)
-            ? 'position:absolute;bottom:0;left:0;width:100%'
-            : 'margin-top:40px;width:100%';
     @endphp
 
-    <div style="{{ $gaya }}; font-size:10.5pt;">
+    <div style="margin-top: 40px; width: 100%; font-size: 10.5pt; page-break-inside: avoid;">
         <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
             <tr>
                 <td style="text-align: center; vertical-align: top; width: 50%;">
@@ -88,7 +85,7 @@
             </tr>
             <tr>
                 <td></td>
-                <td style="text-align: center; vertical-align: top; padding-top: 20px;">
+                <td style="text-align: center; vertical-align: top; padding-top: 25px;">
                     Tasikmalaya, {{ $tglCetak }}<br>
                     <b>{{ $p->kpb_jabatan ?: 'Kuasa Pengguna Barang' }}</b>
                     <div style="height: 80px;"></div>

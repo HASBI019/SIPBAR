@@ -27,22 +27,22 @@
     <div class="doc-judul">SURAT PERMINTAAN BARANG (SPB)</div>
     <div class="doc-nomor">Nomor: {{ $p->nomor_spb }}</div>
 
-    <table class="doc-info">
+    <table class="doc-info" style="width: 100%; table-layout: fixed;">
         <tr>
-            <td class="l" style="width:13%">Kanwil</td><td class="t" style="width:2%">:</td>
-            <td style="width:39%;white-space:nowrap">Kanwil DJPb Propinsi Jawa Barat</td>
-            <td class="l" style="width:16%">Tanggal Terbit</td><td class="t" style="width:2%">:</td>
-            <td style="width:28%">{{ $tgl }}</td>
+            <td class="l" style="width:15%; white-space:nowrap">Kanwil</td><td class="t" style="width:2%">:</td>
+            <td style="width:43%; white-space:nowrap">Kanwil DJPb Propinsi Jawa Barat</td>
+            <td class="l" style="width:15%; white-space:nowrap">Tanggal Terbit</td><td class="t" style="width:2%">:</td>
+            <td style="width:23%">{{ $tgl }}</td>
         </tr>
         <tr>
-            <td class="l">Kantor</td><td class="t">:</td><td>KPPN Tasikmalaya</td>
-            <td class="l">Pemohon</td><td class="t">:</td><td>{{ $p->user?->name ?? '-' }}</td>
+            <td class="l" style="white-space:nowrap">Kantor</td><td class="t">:</td><td>KPPN Tasikmalaya</td>
+            <td class="l" style="white-space:nowrap">Pemohon</td><td class="t">:</td><td>{{ $p->user?->name ?? '-' }}</td>
         </tr>
         <tr>
-            <td class="l">Seksi/Subbag</td><td class="t">:</td><td colspan="4">{{ $p->bagian->nama ?? '-' }}</td>
+            <td class="l" style="white-space:nowrap">Seksi/Subbag</td><td class="t">:</td><td colspan="4">{{ $p->bagian->nama ?? '-' }}</td>
         </tr>
         <tr>
-            <td class="l">Keperluan</td><td class="t">:</td><td colspan="4">{{ $p->keperluan ?: '-' }}</td>
+            <td class="l" style="white-space:nowrap">Keperluan</td><td class="t">:</td><td colspan="4">{{ $p->keperluan ?: '-' }}</td>
         </tr>
     </table>
 
@@ -62,18 +62,19 @@
         @endforeach
     </table>
 
-    @php
-        $gaya = ($tetap ?? false)
-            ? 'position:absolute;right:0;bottom:0;width:46%'
-            : 'margin:40px 0 0 54%;width:46%';
-    @endphp
-    <div style="{{ $gaya }};font-size:10.5pt;text-align:center">
-        Tasikmalaya, {{ $tgl }}<br>
-        <b>{{ $p->user?->jabatan ?: ($p->bagian->nama ?? '') }}</b>
-        {{-- ruang kosong (sekitar 5 baris dari tanggal) untuk QR nanti --}}
-        <div style="height:105px"></div>
-        <div style="color:#94a3b8;font-size:10pt;margin-bottom:2px">Ditandatangani secara elektronik</div>
-        <b><u>{{ $p->user?->name }}</u></b>
-        @if ($p->user?->nip) <div class="nip" style="margin-top:3px">NIP {{ $p->user->nip }}</div> @endif
+    <div style="margin-top: 40px; width: 100%; font-size: 10.5pt; page-break-inside: avoid;">
+        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+            <tr>
+                <td style="width: 54%;"></td>
+                <td style="text-align: center; vertical-align: top; width: 46%;">
+                    Tasikmalaya, {{ $tgl }}<br>
+                    <b>{{ $p->user?->jabatan ?: ($p->bagian->nama ?? '') }}</b>
+                    <div style="height: 80px;"></div>
+                    <div style="color:#94a3b8;font-size:10pt;margin-bottom:2px">Ditandatangani secara elektronik</div>
+                    <b><u>{{ $p->user?->name }}</u></b><br>
+                    @if ($p->user?->nip) NIP {{ $p->user->nip }} @endif
+                </td>
+            </tr>
+        </table>
     </div>
 </div>

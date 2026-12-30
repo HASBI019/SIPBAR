@@ -124,9 +124,16 @@ function esc(t) {
 }
 
 function gambar() {
+    // Ambil semua ID barang yang sudah dipilih
+    const dipilih = Array.from(document.querySelectorAll('#baris input[type=hidden]'))
+        .map(i => i.value)
+        .filter(id => id !== '');
+
     menu.innerHTML = hasil.length
         ? hasil.map(function (b, n) {
-            return '<div class="opsi' + (n === sorot ? ' sorot' : '') + '" data-n="' + n + '">' +
+            const isDipilih = dipilih.includes(String(b.id));
+            const kelasOpsi = 'opsi' + (n === sorot ? ' sorot' : '') + (isDipilih ? ' dipilih' : '');
+            return '<div class="' + kelasOpsi + '" data-n="' + n + '"' + (isDipilih ? ' style="pointer-events:none; opacity:0.4; background:#f1f5f9"' : '') + '>' +
                 '<div><b>' + esc(b.nama) + '</b><span class="kd">' + esc(b.kode) + '</span></div>' +
                 '<div class="sd">Saldo ' + b.saldo + ' ' + esc(b.satuan) + '</div></div>';
         }).join('')

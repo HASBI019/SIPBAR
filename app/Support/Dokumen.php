@@ -247,63 +247,54 @@ class Dokumen
             $t->addCell(1500)->addText(ucfirst(strtolower($i->satuan)), null, ['spaceAfter' => 0]);
         }
 
-        // Tanda tangan: dikunci di pojok kanan/bawah halaman (seperti SPB, tapi memuat 3 pihak untuk SPMB)
-        $kotak = $sec->addTextBox([
-            'width' => Converter::cmToPoint(16.5),
-            'height' => Converter::cmToPoint(7.0),
-            'positioning' => 'absolute',
-            'posHorizontal' => 'right',
-            'posHorizontalRel' => 'margin',
-            'posVertical' => 'bottom',
-            'posVerticalRel' => 'margin',
-            'wrappingStyle' => 'square',
-            'innerMargin' => 0,
+        // Tanda tangan: mengalir natural di bawah tabel barang
+        $sec->addTextBreak(1);
+        $ttd = $sec->addTable([
             'borderSize' => 0,
-            'borderColor' => 'FFFFFF',
+            'cellMargin' => 40,
         ]);
 
-        // Tabel di dalam TextBox agar rapi 2 kolom
-        $ttd = $kotak->addTable([
-            'borderSize' => 0,
-            'cellMargin' => 20,
-        ]);
-
-        // Baris 1: Tanggal (Diterima & Dikeluarkan)
+        // Baris 1: Tanggal
         $ttd->addRow();
-        $ttd->addCell(4000)->addText('Diterima tanggal '.self::tanggalHariIni(), null, $tengah);
-        $ttd->addCell(4000)->addText('Dikeluarkan tanggal '.self::tanggalHariIni(), null, $tengah);
+        $ttd->addCell(4500)->addText('Diterima tanggal '.self::tanggalHariIni(), null, $tengah);
+        $ttd->addCell(4500)->addText('Dikeluarkan tanggal '.self::tanggalHariIni(), null, $tengah);
 
         // Baris 2: Jabatan
         $ttd->addRow();
-        $ttd->addCell(4000)->addText((string) ($s->kasie_jabatan ?: 'Kepala Seksi'), null, $tengah);
-        $ttd->addCell(4000)->addText('Petugas Pengelola Barang', null, $tengah);
+        $ttd->addCell(4500)->addText((string) ($s->kasie_jabatan ?: 'Kepala Seksi'), null, $tengah);
+        $ttd->addCell(4500)->addText('Petugas Pengelola Barang', null, $tengah);
 
         // Baris 3: Ruang TTD (Space)
         $ttd->addRow();
-        $ttd->addCell(4000)->addText("\n", null, $tengah);
-        $ttd->addCell(4000)->addText("\n", null, $tengah);
+        $ttd->addCell(4500)->addText("\n\n", null, $tengah);
+        $ttd->addCell(4500)->addText("\n\n", null, $tengah);
 
-        // Baris 4: Nama & NIP
+        // Baris 4: Nama & NIP Penerima dan Pengelola
         $ttd->addRow();
-        $cellKiri = $ttd->addCell(4000);
+        $cellKiri = $ttd->addCell(4500);
         $cellKiri->addText((string) ($s->kasie_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
         if ($s->kasie_nip) {
             $cellKiri->addText('NIP '.$s->kasie_nip, null, $tengah);
         }
 
-        $cellKanan = $ttd->addCell(4000);
+        $cellKanan = $ttd->addCell(4500);
         $cellKanan->addText((string) ($s->pengelola_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
         if ($s->pengelola_nip) {
             $cellKanan->addText('NIP '.$s->pengelola_nip, null, $tengah);
         }
 
-        // Baris 5: KPB (Kuasa Pengguna Barang) di bawah kanan
-        $ttd->addRow();
-        $ttd->addCell(4000)->addText('', null, $tengah);
-        $cellKpb = $ttd->addCell(4000);
+        // Baris 5: Kuasa Pengguna Barang (di bawah kanan)
+        $sec->addTextBreak(1);
+        $ttdKpb = $sec->addTable([
+            'borderSize' => 0,
+            'cellMargin' => 40,
+        ]);
+        $ttdKpb->addRow();
+        $ttdKpb->addCell(4500); // Kolom penggeser ke kanan
+        $cellKpb = $ttdKpb->addCell(4500);
         $cellKpb->addText('Tasikmalaya, '.self::tanggalHariIni(), null, $tengah);
         $cellKpb->addText((string) ($s->kpb_jabatan ?: 'Kuasa Pengguna Barang'), null, $tengah);
-        $cellKpb->addText("\n", null, $tengah);
+        $cellKpb->addText("\n\n", null, $tengah);
         $cellKpb->addText((string) ($s->kpb_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
         if ($s->kpb_nip) {
             $cellKpb->addText('NIP '.$s->kpb_nip, null, $tengah);

@@ -535,6 +535,15 @@ document.querySelectorAll('.isi table, dialog table').forEach(function (t) {
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.546.0/dist/umd/lucide.min.js"></script>
 <script>if (window.lucide) lucide.createIcons();</script>
+<script>
+// Auto-tutup dropdown export jika klik di luar area
+document.addEventListener('click', function(e) {
+    const isDropdownClick = e.target.closest('details.ekspor');
+    if (!isDropdownClick) {
+        document.querySelectorAll('details.ekspor').forEach(d => d.removeAttribute('open'));
+    }
+});
+</script>
 <x-toast />
 </body>
 </html>

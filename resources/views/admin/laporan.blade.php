@@ -130,11 +130,25 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
             <tr><td colspan="6">Tidak ada data pada filter ini.</td></tr>
         @endforelse
     </table>
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid #e2e8f0">
-        <div>Menampilkan <b>{{ $daftar->firstItem() ?? 0 }}–{{ $daftar->lastItem() ?? 0 }}</b> dari <b>{{ $daftar->total() }}</b> data</div>
-        <div class="baris" style="margin:0">
-            @if ($daftar->previousPageUrl()) <a class="btn" href="{{ $daftar->previousPageUrl() }}">‹ Sebelumnya</a> @endif
-            @if ($daftar->nextPageUrl()) <a class="btn" href="{{ $daftar->nextPageUrl() }}">Berikutnya ›</a> @endif
+    <div class="kaki" style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid #e2e8f0;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <span>Menampilkan <b>{{ $daftar->firstItem() ?? 0 }}–{{ $daftar->lastItem() ?? 0 }}</b> dari <b>{{ $daftar->total() }}</b> data</span>
+            <form method="GET" action="/laporan" style="display:flex;gap:8px;align-items:center;margin:0">
+                @foreach($f as $key => $val)
+                    @if($val !== null && $val !== '') <input type="hidden" name="{{ $key }}" value="{{ $val }}"> @endif
+                @endforeach
+                Baris:
+                <select name="per" onchange="this.form.submit()" style="padding:8px 10px">
+                    @foreach ([5, 8, 10, 20] as $n)
+                        <option value="{{ $n }}" @selected(($per ?? 10) == $n)>{{ $n }}</option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
+        <div class="hal" style="display:flex;gap:6px">
+            @if ($daftar->previousPageUrl()) <a class="btn" href="{{ $daftar->appends(request()->all())->previousPageUrl() }}">‹ Sebelumnya</a> @else <span class="btn" style="color:#cbd5e1;cursor:default">‹ Sebelumnya</span> @endif
+            <span class="btn" style="background:#102a4c;color:#fff;border-color:#102a4c;cursor:default">{{ $daftar->currentPage() }}</span>
+            @if ($daftar->nextPageUrl()) <a class="btn" href="{{ $daftar->appends(request()->all())->nextPageUrl() }}">Berikutnya ›</a> @else <span class="btn" style="color:#cbd5e1;cursor:default">Berikutnya ›</span> @endif
         </div>
     </div>
 </div>

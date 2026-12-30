@@ -9,6 +9,17 @@
 .btn-hijau{background:#059669;border-color:#059669;color:#fff}
 .btn-emas{background:#c99d25;border-color:#c99d25;color:#fff}
 .btn-krem{background:#fffbeb;border-color:#fde68a;color:#92400e}
+
+/* Dropdown styling */
+details.ekspor{position:relative;display:inline-block}
+details.ekspor summary::-webkit-details-marker{display:none}
+details.ekspor summary{list-style:none;outline:none}
+.ekspor-isi{position:absolute;top:100%;right:0;margin-top:8px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px;min-width:110px;box-shadow:0 10px 25px rgba(0,0,0,0.12);z-index:100;display:flex;flex-direction:column;gap:2px}
+.ekspor-isi a{display:block;padding:10px 14px;border-radius:8px;text-decoration:none;color:#334155;font-size:14px;font-weight:600;transition:0.2s}
+.ekspor-isi a:hover{background:#f1f5f9;color:#102a4c}
+details[open] .ekspor-isi{animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-10px) scale(0.95)}to{opacity:1;transform:none}}
+
 .kecil{color:#64748b;font-size:13px}
 .mono{font-family:monospace;font-weight:700}
 .sambutan{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 28px}
@@ -137,8 +148,20 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
             <div><b>Dokumen Resmi Surat Permintaan Barang</b><br><span class="mono" style="font-size:13px">{{ $p->nomor_spb }}</span></div>
             <div class="aksi">
                 <a class="btn btn-hijau" href="/spb/{{ $p->id }}/excel"><i data-lucide="file-spreadsheet"></i>Excel</a>
-                <a class="btn btn-emas" href="/spb/{{ $p->id }}/pdf"><i data-lucide="file-text"></i>PDF</a>
-                <a class="btn" href="/spb/{{ $p->id }}/word"><i data-lucide="file-pen-line"></i>Word</a>
+                <details class="ekspor">
+                    <summary class="btn btn-emas"><i data-lucide="file-text"></i>PDF <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi">
+                        <a href="/spb/{{ $p->id }}/pdf?kertas=f4">F4</a>
+                        <a href="/spb/{{ $p->id }}/pdf?kertas=a4">A4</a>
+                    </div>
+                </details>
+                <details class="ekspor">
+                    <summary class="btn"><i data-lucide="file-pen-line"></i>Word <i data-lucide="chevron-down"></i></summary>
+                    <div class="ekspor-isi">
+                        <a href="/spb/{{ $p->id }}/word?kertas=f4">F4</a>
+                        <a href="/spb/{{ $p->id }}/word?kertas=a4">A4</a>
+                    </div>
+                </details>
                 <button type="button" class="m-x" onclick="this.closest('dialog').close()">&times;</button>
             </div>
         </div>
