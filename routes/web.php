@@ -514,8 +514,18 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
         abort_unless($permintaan->status === 'disetujui', 403);
         abort_unless(! $permintaan->spmb, 403);
 
+        $request->validate([
+            'tanggal_dikeluarkan' => 'nullable|date',
+            'tanggal_surat' => 'nullable|date',
+        ]);
+
         try {
-            Spmb::terbitkan($permintaan->load(['user', 'bagian']), Auth::user());
+            Spmb::terbitkan(
+                $permintaan->load(['user', 'bagian']),
+                Auth::user(),
+                $request->tanggal_dikeluarkan,
+                $request->tanggal_surat
+            );
         } catch (\Throwable $e) {
             report($e);
             return back()->withErrors(['spmb' => 'SPMB gagal dibuat: '.$e->getMessage()]);
@@ -523,6 +533,15 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
 
         return back()->with('sukses', 'SPMB berhasil diterbitkan.');
     })->name('permintaan.terbitkan-spmb');
+
+    Route::put('/spmb/{spmb}/tanggal', function (Request $request, Spmb $spmb) {
+        $data = $request->validate([
+            'tanggal_dikeluarkan' => 'required|date',
+            'tanggal_surat' => 'required|date',
+        ]);
+        $spmb->update($data);
+        return back()->with('sukses', 'Tanggal SPMB berhasil diperbarui.');
+    })->name('spmb.tanggal');
 
     Route::post('/permintaan/{permintaan}/tolak', function (Request $request, Permintaan $permintaan) {
         $validated = $request->validate([

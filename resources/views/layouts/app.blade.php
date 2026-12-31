@@ -501,7 +501,7 @@ $menu = $admin ? [
     }
 
     cek();
-    setInterval(cek, 2000);
+    setInterval(cek, 10000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) cek(); });
 })();
 </script>

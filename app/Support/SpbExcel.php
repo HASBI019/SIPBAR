@@ -149,11 +149,11 @@ class SpbExcel
 
         // Baris 1: Diterima tanggal | Dikeluarkan tanggal
         $ws->mergeCells($blokKiri[0].$baris.':'.$blokKiri[1].$baris);
-        $ws->setCellValue($blokKiri[0].$baris, 'Diterima tanggal '.Laporan::tanggal($s->tanggal_surat ?? $s->created_at));
+        $ws->setCellValue($blokKiri[0].$baris, 'Diterima tanggal '.Laporan::tanggal($s->tanggal_diterima ?? $s->created_at));
         $ws->getStyle($blokKiri[0].$baris.':'.$blokKiri[1].$baris)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $ws->mergeCells($blokKanan[0].$baris.':'.$blokKanan[1].$baris);
-        $ws->setCellValue($blokKanan[0].$baris, 'Dikeluarkan tanggal '.Laporan::tanggal($s->tanggal_surat ?? $s->created_at));
+        $ws->setCellValue($blokKanan[0].$baris, 'Dikeluarkan tanggal '.Laporan::tanggal($s->tanggal_dikeluarkan ?? $s->created_at));
         $ws->getStyle($blokKanan[0].$baris.':'.$blokKanan[1].$baris)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         // Baris 2: jabatan Diterima | Petugas Pengelola Barang

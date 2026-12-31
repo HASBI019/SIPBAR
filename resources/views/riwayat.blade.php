@@ -40,6 +40,15 @@ details[open] .ekspor-isi{animation:pop .2s ease}
 .st{font-weight:700;display:flex;gap:6px;align-items:center}
 .st svg{width:16px;height:16px}
 .st-disetujui{color:#15803d}.st-menunggu{color:#b45309}.st-ditolak{color:#dc2626}.st-dibatalkan{color:#64748b}
+.rincian-daftar{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.rincian-baris{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;font-size:12.5px;line-height:1.5;color:#475569}
+.rincian-baris .r-kode{font-family:monospace;font-size:11.5px;color:#94a3b8;white-space:nowrap}
+.rincian-baris .r-nama{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rincian-baris .r-jml{font-weight:600;color:#334155;white-space:nowrap;font-size:12px}
+.rincian-daftar .lebih{display:none}
+.rincian-daftar.buka .lebih{display:grid}
+.r-tombol{background:none;border:0;padding:4px 0 0;cursor:pointer;color:#b08a14;font-weight:700;font-size:12.5px;text-decoration:underline;text-align:left}
+.r-tombol:hover{color:#8f6e0e}
 .alasan{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:10px 12px;max-width:290px;font-size:13.5px}
 .kaki{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid #e2e8f0;gap:12px;flex-wrap:wrap}
 .hal{display:flex;gap:6px}
@@ -111,9 +120,19 @@ dialog::backdrop{background:rgba(15,23,42,.55)}
                 </td>
                 <td style="max-width:480px">
                     <div style="font-size:15px">{{ $p->keperluan ?: '-' }}</div>
-                    @foreach ($p->items as $i)
-                        <div class="rinci mono">{{ $i->barang?->kode }} · <span style="font-family:inherit">{{ $i->barang?->nama ?? $i->nama_barang_baru }}</span> — <b>{{ $i->jumlah_disetujui ?? $i->jumlah }} {{ ucfirst(strtolower($i->satuan)) }}</b></div>
-                    @endforeach
+                    @php $count = count($p->items); @endphp
+                    <div class="rincian-daftar" id="r{{ $p->id }}">
+                        @foreach ($p->items as $idx => $i)
+                            <div class="rincian-baris {{ $idx >= 3 ? 'lebih' : '' }}">
+                                <span class="r-kode">{{ $i->barang?->kode }}</span>
+                                <span class="r-nama" title="{{ $i->barang?->nama ?? $i->nama_barang_baru }}">{{ $i->barang?->nama ?? $i->nama_barang_baru }}</span>
+                                <span class="r-jml">{{ $i->jumlah_disetujui ?? $i->jumlah }} {{ ucfirst(strtolower($i->satuan)) }}</span>
+                            </div>
+                        @endforeach
+                        @if ($count > 3)
+                            <button type="button" class="r-tombol" onclick="toggleRincian({{ $p->id }}, this)">+{{ $count - 3 }} item lainnya...</button>
+                        @endif
+                    </div>
                 </td>
                 <td>
                     <span class="st st-{{ $p->status }}"><i data-lucide="{{ $ikon[$p->status] ?? 'clock' }}"></i>{{ ucfirst($p->status) }}</span>
@@ -229,6 +248,11 @@ function buka(id) {
     var d = document.getElementById(id);
     d.showModal();
     d.scrollTop = 0;
+}
+function toggleRincian(id, btn) {
+    const list = document.getElementById('r' + id);
+    const isOpen = list.classList.toggle('buka');
+    btn.innerText = isOpen ? 'Sembunyikan' : '+' + (list.querySelectorAll('.lebih').length) + ' item lainnya...';
 }
 </script>
 @endsection

@@ -45,9 +45,9 @@ class Spmb extends Model
         return $this->belongsTo(Bagian::class, 'bagian_id');
     }
 
-    public static function terbitkan(Permintaan $p, $pengelola): self
+    public static function terbitkan(Permintaan $p, $pengelola, $tglKeluar = null, $tglSurat = null): self
     {
-        $tanggal = $p->tanggal_disetujui ?? now();
+        $tanggal = $p->tanggal_disetujui ?? $p->created_at ?? now();
         $tahun = (int) $tanggal->format('Y');
         $bulan = (int) $tanggal->format('m');
         $tgl = (int) $tanggal->format('d');
@@ -87,8 +87,8 @@ class Spmb extends Model
             'nomor_urut' => $nomorUrut,
             'tahun' => $tahun,
             'tanggal_diterima' => $tanggal->toDateString(),
-            'tanggal_dikeluarkan' => $tanggal->toDateString(),
-            'tanggal_surat' => $tanggal->toDateString(),
+            'tanggal_dikeluarkan' => $tglKeluar ?: now()->toDateString(),
+            'tanggal_surat' => $tglSurat ?: now()->toDateString(),
             'kasie_nama' => $kasie?->name ?? null,
             'kasie_jabatan' => $kasieJabatan,
             'kasie_nip' => $kasieNip,

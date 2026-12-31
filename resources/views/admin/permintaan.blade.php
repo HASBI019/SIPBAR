@@ -281,36 +281,6 @@ dialog{ overflow:auto}
                     <small>SPB diterbitkan</small>
                     <b style="font-family:monospace">{{ $p->nomor_spb }}</b>
                     <span style="margin-left:10px;font-size:14px">· Disetujui {{ $p->tanggal_disetujui?->format('d/m/Y') }}</span>
-                    @if ($p->spmb)
-                        <div style="margin-top:8px">
-                            <small>SPMB diterbitkan</small>
-                            <b style="font-family:monospace">{{ $p->spmb->nomor_spmb }}</b>
-                            <div style="display:flex;gap:6px;margin-top:6px">
-                                <details class="ekspor" style="display:inline-block">
-                                    <summary class="btn btn-emas" style="padding:4px 8px;font-size:12px"><i data-lucide="file-text"></i>PDF <i data-lucide="chevron-down"></i></summary>
-                                    <div class="ekspor-isi" style="min-width:80px">
-                                        <a href="/spmb/{{ $p->spmb->id }}/pdf?kertas=f4">F4</a>
-                                        <a href="/spmb/{{ $p->spmb->id }}/pdf?kertas=a4">A4</a>
-                                    </div>
-                                </details>
-                                <a class="btn btn-hijau" href="/spmb/{{ $p->spmb->id }}/excel" style="padding:4px 8px;font-size:12px">Excel</a>
-                                <details class="ekspor" style="display:inline-block">
-                                    <summary class="btn" style="padding:4px 8px;font-size:12px"><i data-lucide="file-pen-line"></i>Word <i data-lucide="chevron-down"></i></summary>
-                                    <div class="ekspor-isi" style="min-width:80px">
-                                        <a href="/spmb/{{ $p->spmb->id }}/word?kertas=f4">F4</a>
-                                        <a href="/spmb/{{ $p->spmb->id }}/word?kertas=a4">A4</a>
-                                    </div>
-                                </details>
-                                <details class="ekspor" style="display:inline-block">
-                                    <summary class="btn btn-biru" style="padding:4px 8px;font-size:12px"><i data-lucide="file-text"></i>SPB <i data-lucide="chevron-down"></i></summary>
-                                    <div class="ekspor-isi" style="min-width:95px">
-                                        <a href="/spb/{{ $p->id }}/word?kertas=f4">Word (F4)</a>
-                                        <a href="/spb/{{ $p->id }}/pdf?kertas=f4">PDF (F4)</a>
-                                    </div>
-                                </details>
-                            </div>
-                        </div>
-                    @endif
                 </div>
             </div>
         @endif

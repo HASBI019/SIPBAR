@@ -72,6 +72,7 @@
                     Diterima tanggal {{ \App\Support\Laporan::tanggal($p->tanggal_diterima ?? $p->created_at) }}<br>
                     <b>{{ $p->kasie_jabatan ?: 'Kepala Seksi' }}</b>
                     <div style="height: 80px;"></div>
+                    <div style="color:#94a3b8;font-size:10pt;margin-bottom:2px">Ditandatangani secara elektronik</div>
                     <b><u>{{ $p->kasie_nama ?? '-' }}</u></b><br>
                     @if($p->kasie_nip) NIP {{ $p->kasie_nip }} @endif
                 </td>
@@ -79,6 +80,7 @@
                     Dikeluarkan tanggal {{ \App\Support\Laporan::tanggal($p->tanggal_dikeluarkan ?? $p->created_at) }}<br>
                     <b>Petugas Pengelola Barang</b>
                     <div style="height: 80px;"></div>
+                    <div style="color:#94a3b8;font-size:10pt;margin-bottom:2px">Ditandatangani secara elektronik</div>
                     <b><u>{{ $p->pengelola_nama ?? '-' }}</u></b><br>
                     @if($p->pengelola_nip) NIP {{ $p->pengelola_nip }} @endif
                 </td>
@@ -89,6 +91,7 @@
                     Tasikmalaya, {{ $tglCetak }}<br>
                     <b>{{ $p->kpb_jabatan ?: 'Kuasa Pengguna Barang' }}</b>
                     <div style="height: 80px;"></div>
+                    <div style="color:#94a3b8;font-size:10pt;margin-bottom:2px">Ditandatangani secara elektronik</div>
                     <b><u>{{ $p->kpb_nama ?? '-' }}</u></b><br>
                     @if($p->kpb_nip) NIP {{ $p->kpb_nip }} @endif
                 </td>

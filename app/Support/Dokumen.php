@@ -177,6 +177,7 @@ class Dokumen
     {
         [$w, $sec] = self::baru();
         $p = $s->permintaan;
+        $tgl = Laporan::tanggal($s->tanggal_surat ?? $s->created_at);
         $kode = 'REQ-'.$p->created_at->format('Y').'-'.str_pad($s->permintaan_id, 3, '0', STR_PAD_LEFT);
         $rapat = ['spaceAfter' => 40, 'spaceBefore' => 40];
         $tengah = ['alignment' => Jc::CENTER, 'spaceAfter' => 0];
@@ -256,8 +257,8 @@ class Dokumen
 
         // Baris 1: Tanggal
         $ttd->addRow();
-        $ttd->addCell(4500)->addText('Diterima tanggal '.self::tanggalHariIni(), null, $tengah);
-        $ttd->addCell(4500)->addText('Dikeluarkan tanggal '.self::tanggalHariIni(), null, $tengah);
+        $ttd->addCell(4500)->addText('Diterima tanggal '.Laporan::tanggal($s->tanggal_diterima ?? $s->created_at), null, $tengah);
+        $ttd->addCell(4500)->addText('Dikeluarkan tanggal '.Laporan::tanggal($s->tanggal_dikeluarkan ?? $s->created_at), null, $tengah);
 
         // Baris 2: Jabatan
         $ttd->addRow();
@@ -273,12 +274,14 @@ class Dokumen
         $ttd->addRow();
         $cellKiri = $ttd->addCell(4500);
         $cellKiri->addText((string) ($s->kasie_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
+        $cellKiri->addText('Ditandatangani secara elektronik', ['size' => 10, 'color' => '94A3B8'], $tengah);
         if ($s->kasie_nip) {
             $cellKiri->addText('NIP '.$s->kasie_nip, null, $tengah);
         }
 
         $cellKanan = $ttd->addCell(4500);
         $cellKanan->addText((string) ($s->pengelola_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
+        $cellKanan->addText('Ditandatangani secara elektronik', ['size' => 10, 'color' => '94A3B8'], $tengah);
         if ($s->pengelola_nip) {
             $cellKanan->addText('NIP '.$s->pengelola_nip, null, $tengah);
         }
@@ -292,9 +295,10 @@ class Dokumen
         $ttdKpb->addRow();
         $ttdKpb->addCell(4500); // Kolom penggeser ke kanan
         $cellKpb = $ttdKpb->addCell(4500);
-        $cellKpb->addText('Tasikmalaya, '.self::tanggalHariIni(), null, $tengah);
+        $cellKpb->addText('Tasikmalaya, '.Laporan::tanggal($s->tanggal_surat ?? $s->created_at), null, $tengah);
         $cellKpb->addText((string) ($s->kpb_jabatan ?: 'Kuasa Pengguna Barang'), null, $tengah);
         $cellKpb->addText("\n\n", null, $tengah);
+        $cellKpb->addText('Ditandatangani secara elektronik', ['size' => 10, 'color' => '94A3B8'], $tengah);
         $cellKpb->addText((string) ($s->kpb_nama ?? ''), ['bold' => true, 'underline' => 'single'], $tengah);
         if ($s->kpb_nip) {
             $cellKpb->addText('NIP '.$s->kpb_nip, null, $tengah);
