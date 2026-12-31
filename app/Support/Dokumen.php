@@ -41,7 +41,7 @@ class Dokumen
         ]);
     }
 
-    public static function word(PhpWord $w, string $nama, string $kertas = 'f4')
+    public static function word(PhpWord $w, string $nama, string $kertas = 'a4')
     {
         return response()->streamDownload(function () use ($w, $kertas) {
             $section = $w->getSection();
@@ -75,7 +75,7 @@ class Dokumen
 
     public static function spbWord($p): PhpWord
     {
-        [$w, $s] = self::baru('f4');
+        [$w, $s] = self::baru('a4');
         $kode = 'REQ-'.$p->created_at->format('Y').'-'.str_pad($p->id, 3, '0', STR_PAD_LEFT);
         $tgl = Laporan::tanggal($p->tanggal_disetujui ?? $p->created_at);
         $rapat = ['spaceAfter' => 40, 'spaceBefore' => 40];
@@ -309,7 +309,7 @@ class Dokumen
 
     public static function laporanWord($rows, array $f, $bagian): PhpWord
     {
-        [$w, $s] = self::baru('f4');
+        [$w, $s] = self::baru('a4');
 
         $s->addText('LAPORAN PERMINTAAN & PENGELUARAN BARANG', ['bold' => true, 'size' => 13], ['alignment' => Jc::CENTER]);
         $s->addText('KPPN Tasikmalaya', null, ['alignment' => Jc::CENTER]);
